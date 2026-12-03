@@ -120,14 +120,14 @@ namespace {
                 return std::nullopt; // invalid number of operands for JMP
             }
             inst.opCode = OpCode::JMP;
-            inst.operands.push_back(makeOperand(tokens[1]));
+            inst.operands.push_back(makeOperand(tokens[1]));  // label operand
         } else if (tokens[0] == "JZ") {
             if (tokens.size() != 3) {
                 return std::nullopt; // invalid number of operands for JZ
             }
             inst.opCode = OpCode::JZ;
-            inst.operands.push_back(makeOperand(tokens[1]));
-            inst.operands.push_back(makeOperand(tokens[2]));
+            inst.operands.push_back(makeOperand(tokens[1]));  // register operand
+            inst.operands.push_back(makeOperand(tokens[2]));  // label operand
         } else if (tokens[0] == "HALT") {
             inst.opCode = OpCode::HALT;
         } else {

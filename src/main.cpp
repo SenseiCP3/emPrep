@@ -1,6 +1,6 @@
 #include <iostream>
 #include <parser.h>
-#include <executor.h>
+#include <registerbasedexecutor.h>
 #include <string>
 
 int main(int argc, char* argv[]) {
@@ -17,8 +17,8 @@ int main(int argc, char* argv[]) {
     }
     parser.dumpInstructions();
 
-    Executor executor(parser.getInstructions(), parser.getLabels());
-    executor.run();
+    RegisterBasedExecutor regBasedExecutor(parser.getInstructions(), parser.getLabels());
+    regBasedExecutor.run();
 
     return 0;
 }
