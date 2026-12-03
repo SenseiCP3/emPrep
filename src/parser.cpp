@@ -1,0 +1,163 @@
+#include <parser.h>
+
+#include <fstream>
+#include <sstream>
+#include <stdexcept>
+#include <cstring>
+#include <optional>
+#include <vector>
+
+namespace {
+    std::string readFile(const std::string& filePath) {
+        std::ifstream file(filePath);
+        if (!file.is_open()) {
+            throw std::runtime_error("Failed to open file: " + filePath);
+        }
+        std::string content((std::istreambuf_iterator<char>(file)),
+                            std::istreambuf_iterator<char>());
+        return content;
+    }
+}
+
+Parser::Parser(const std::string& filePath)
+    : _instructions(nullptr),
+      _filePath(filePath)
+{
+
+}
+
+namespace {
+    bool isRegister(const std::string& token) {
+        return token.size() > 0 && token[0] == 'R';
+    }
+    bool isImmediate(const std::string& token) {
+        return token.size() > 0 && std::isdigit(token[0]);
+    }
+    bool isLabel(const std::string& token) {
+        return !isRegister(token) && !isImmediate(token);
+    }
+    Operand makeOperand(const std::string& token) {
+        if (isRegister(token)) {
+            return {OperandType::REGISTER, token};
+        } else if (isImmediate(token)) {
+            return {OperandType::IMMEDIATE, token};
+        } else if (isLabel(token)) {
+            return {OperandType::LABEL, token};
+        } else {
+            throw std::runtime_error("Invalid operand: " + token);
+        }
+    }
+
+    std::optional<Instruction> processLine(const std::string& line) {
+        // tokenize the line into individual tokens
+        // examples:
+        // MOV R1, 123
+        // ADD R3, R1, R2  
+        // SUB R3, R1, R2
+        // MUL R3, R1, R2
+        // DIV R3, R1, R2
+        // PRINT R1
+        // JMP <label>
+        // JZ R1, <label>
+        // HALT
+
+        std::string sanitizedLine = line;
+        for (auto c : sanitizedLine) {
+            if (c == ',') {
+                c = ' '; // replace commas with spaces for easier tokenization
+            }
+        }
+
+        std::istringstream lineStream(sanitizedLine);
+        std::vector<std::string> tokens;
+        // check each line against opcode and operand rules
+        std::string token;
+        while (lineStream >> token) {
+            tokens.push_back(token);
+        }
+
+        if (tokens.empty()) {
+            return std::nullopt;
+        }
+
+        Instruction inst;
+        if (tokens[0] == "MOV") {
+            inst.opCode = OpCode::MOV;
+            if (tokens.size() < 3) {
+                return std::nullopt; // invalid number of operands for MOV
+            }
+            // destination operand
+            inst.operands.push_back(makeOperand(tokens[1]));
+            // source operand
+            inst.operands.push_back(makeOperand(tokens[2]));
+        } else if (tokens[0] == "ADD" ||
+                   tokens[0] == "SUB" ||
+                   tokens[0] == "MUL" ||
+                   tokens[0] == "DIV") {
+            if (tokens.size() != 4) {
+                return std::nullopt; // invalid number of operands for ADD
+            }
+            inst.opCode = (tokens[0] == "ADD") ? OpCode::ADD :
+                          (tokens[0] == "SUB") ? OpCode::SUB :
+                          (tokens[0] == "MUL") ? OpCode::MUL :
+                          (tokens[0] == "DIV") ? OpCode::DIV : OpCode::ADD;
+            // destination operand
+            inst.operands.push_back(makeOperand(tokens[1]));
+            // source operands
+            inst.operands.push_back(makeOperand(tokens[2]));
+            inst.operands.push_back(makeOperand(tokens[3]));
+        } else if (tokens[0] == "PRINT") {
+            if (tokens.size() != 2) {
+                return std::nullopt; // invalid number of operands for PRINT
+            }
+            inst.opCode = OpCode::PRINT;
+            inst.operands.push_back(makeOperand(tokens[1]));
+        } else if (tokens[0] == "JMP") {
+            if (tokens.size() != 2) {
+                return std::nullopt; // invalid number of operands for JMP
+            }
+            inst.opCode = OpCode::JMP;
+            inst.operands.push_back(makeOperand(tokens[1]));
+        } else if (tokens[0] == "JZ") {
+            if (tokens.size() != 2) {
+                return std::nullopt; // invalid number of operands for JZ
+            }
+            inst.opCode = OpCode::JZ;
+            inst.operands.push_back(makeOperand(tokens[1]));
+            // further operand parsing goes here
+        } else if (tokens[0] == "HALT") {
+            inst.opCode = OpCode::HALT;
+        } else {
+            return std::nullopt; // invalid opcode
+        }
+
+        return std::nullopt;
+    }
+}
+
+void Parser::loadAndValidateInstructions() {
+    std::string content = readFile(_filePath);
+    // trim whitespace on each line
+    std::istringstream stream(content);
+    std::string line;
+    std::string trimmedContent;
+
+    Instructions instructions;
+    while (std::getline(stream, line)) {
+        std::optional<Instruction> inst = processLine(line);
+        if (inst == std::nullopt) {
+            throw std::runtime_error("Invalid line: " + line);
+        } else {
+            instructions.push_back(inst.value());
+        }
+    }
+    // if we get here, all lines were valid
+    _instructions = std::make_shared<Instructions>(instructions);
+}
+
+std::shared_ptr<Instructions> Parser::getInstructions() {
+    if (!_instructions) {
+        loadAndValidateInstructions();
+    }
+    return _instructions;
+}
