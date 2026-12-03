@@ -21,9 +21,13 @@ class Executor {
         unsigned int program_counter = 0;
         bool halted = false;
         std::shared_ptr<Instructions> _instructions;
+        std::unordered_map<std::string, size_t> _labels;
 
     public:
-        Executor(const std::shared_ptr<Instructions>& instructions);
+        Executor(
+            const std::shared_ptr<Instructions>& instructions,
+            const std::unordered_map<std::string, size_t>& labels
+        );
         ~Executor() = default;
 
         void run();

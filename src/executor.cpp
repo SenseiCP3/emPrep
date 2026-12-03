@@ -1,8 +1,12 @@
 #include <executor.h>
 #include <iostream>
 
-Executor::Executor(const std::shared_ptr<Instructions>& instructions) :
-    _instructions(instructions)
+Executor::Executor(
+    const std::shared_ptr<Instructions>& instructions,
+    const std::unordered_map<std::string, size_t>& labels
+) :
+    _instructions(instructions),
+    _labels(labels)
 {
 
 }
@@ -16,6 +20,7 @@ void Executor::run() {
     auto& instructions = *_instructions;
     while (!halted && program_counter < instructions.size()) {
         auto& inst = instructions[program_counter];
+        bool jumped = false;
         // execute the instruction here
         switch (inst.opCode) {
             case OpCode::MOV:
@@ -50,9 +55,9 @@ void Executor::run() {
                         break;
                     }
                     int op1Val = (op1Type == OperandType::IMMEDIATE) ?
-                                    atoi(inst.operands[1].value.c_str()) : simpRegisters[inst.operands[0].value];
+                                    atoi(inst.operands[1].value.c_str()) : simpRegisters[inst.operands[1].value];
                     int op2Val = (op2Type == OperandType::IMMEDIATE) ?
-                                    atoi(inst.operands[2].value.c_str()) : simpRegisters[inst.operands[1].value];
+                                    atoi(inst.operands[2].value.c_str()) : simpRegisters[inst.operands[2].value];
                     int result = (inst.opCode == OpCode::ADD) ? op1Val + op2Val :
                                (inst.opCode == OpCode::SUB) ? op1Val - op2Val :
                                (inst.opCode == OpCode::MUL) ? op1Val * op2Val :
@@ -73,16 +78,44 @@ void Executor::run() {
                 }
                 break;
             case OpCode::JMP:
-                // handle JMP instruction
+                {
+                    auto op0Type = inst.operands[0].type;
+                    if (op0Type != OperandType::LABEL) {
+                        throw std::runtime_error("JMP operand must be a label");
+                    }
+                    auto labelName = inst.operands[0].value;
+                    // per label's value, set next pc
+                    program_counter = _labels[labelName];
+                    jumped = true;
+                }
                 break;
             case OpCode::JZ:
-                // handle JZ instruction
+                {
+                    auto op0Type = inst.operands[0].type;
+                    auto op1Type = inst.operands[1].type;
+                    if (op0Type != OperandType::REGISTER) {
+                        throw std::runtime_error("JZ operand 0 must be a register");
+                    }
+                    if (op1Type != OperandType::LABEL) {
+                        throw std::runtime_error("JZ operand 1 must be a label");
+                    }
+                    auto regName = inst.operands[0].value;
+                    auto labelName = inst.operands[1].value;
+                    // jump to the specified label if the register is zero
+                    if (simpRegisters[regName] == 0) {
+                        // per label's value, set next pc
+                        program_counter = _labels[labelName];
+                        jumped = true;
+                    }
+                }
                 break;
             case OpCode::HALT:
                 halted = true;
                 break;
         }
-        program_counter++;
+        if (!jumped) {
+            program_counter++;
+        }
     }
     
 }

@@ -8,6 +8,7 @@
 #include <optional>
 #include <vector>
 #include <iostream>
+#include <variant>
 
 namespace {
     std::string readFile(const std::string& filePath) {
@@ -22,8 +23,7 @@ namespace {
 }
 
 Parser::Parser(const std::string& filePath)
-    : _instructions(nullptr),
-      _filePath(filePath)
+    : _filePath(filePath)
 {
 
 }
@@ -50,7 +50,8 @@ namespace {
         }
     }
 
-    std::optional<Instruction> processLine(const std::string& line) {
+    using ParsedLine = std::variant<Instruction, Label>;
+    std::optional<ParsedLine> processLine(const std::string& line) {
         // tokenize the line into individual tokens
         // examples:
         // MOV R1, 123
@@ -121,19 +122,25 @@ namespace {
             inst.opCode = OpCode::JMP;
             inst.operands.push_back(makeOperand(tokens[1]));
         } else if (tokens[0] == "JZ") {
-            if (tokens.size() != 2) {
+            if (tokens.size() != 3) {
                 return std::nullopt; // invalid number of operands for JZ
             }
             inst.opCode = OpCode::JZ;
             inst.operands.push_back(makeOperand(tokens[1]));
-            // further operand parsing goes here
+            inst.operands.push_back(makeOperand(tokens[2]));
         } else if (tokens[0] == "HALT") {
             inst.opCode = OpCode::HALT;
         } else {
+            // if it's a label, store it in the _labels map
+            if (tokens.size() == 1 && tokens[0].back() == ':') {
+                std::string label = tokens[0].substr(0, tokens[0].size() - 1);
+                return std::optional<ParsedLine>(Label{label});
+            }
+            // otherwise, it's an invalid opcode
             return std::nullopt; // invalid opcode
         }
 
-        return std::optional<Instruction>(inst);
+        return std::optional<ParsedLine>(inst);
     }
 }
 
@@ -146,11 +153,17 @@ void Parser::loadAndValidateInstructions() {
 
     Instructions instructions;
     while (std::getline(stream, line)) {
-        std::optional<Instruction> inst = processLine(line);
-        if (inst == std::nullopt) {
-            throw std::runtime_error("Invalid line: " + line);
+        auto parsed = processLine(line);
+        if (!parsed) {
+            continue; // blank line
+        }
+        if (auto inst = std::get_if<Instruction>(&parsed.value())) {
+            instructions.push_back(*inst);
         } else {
-            instructions.push_back(inst.value());
+            // it's a label, store it in the _labels map
+            auto label = std::get<Label>(parsed.value());
+            // whatever the current size is, should be address of the next instruction
+            _labels[label.name] = instructions.size();
         }
     }
     // if we get here, all lines were valid
@@ -162,6 +175,13 @@ std::shared_ptr<Instructions> Parser::getInstructions() {
         loadAndValidateInstructions();
     }
     return _instructions;
+}
+
+std::unordered_map<std::string, size_t> Parser::getLabels() {
+    if (!_instructions) {
+        loadAndValidateInstructions();
+    }
+    return _labels;
 }
 
 void Parser::dumpInstructions() {

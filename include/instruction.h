@@ -32,6 +32,11 @@ struct Operand {
                        // consider using std::variant to store different types of values
 };
 
+// a line can be an label or an instruction
+struct Label {
+    std::string name;
+};
+
 struct Instruction {
     OpCode opCode; // MOV, ADD, SUB
     std::vector<Operand> operands; // R1, R2      R1, <label>
