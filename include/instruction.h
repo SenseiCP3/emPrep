@@ -28,7 +28,8 @@ enum OperandType {
 
 struct Operand {
     OperandType type;
-    std::string value; // needed for JMP, or JZ
+    std::string value; // This could be name of register, a label, or an immediate value
+                       // consider using std::variant to store different types of values
 };
 
 struct Instruction {
@@ -38,7 +39,6 @@ struct Instruction {
 
 // Index to the vector is the instruction address (program counter)
 using Instructions = std::vector<Instruction>;
-
 
 
 #endif

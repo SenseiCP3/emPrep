@@ -1,11 +1,13 @@
 #include <parser.h>
 
+#include <algorithm>
 #include <fstream>
 #include <sstream>
 #include <stdexcept>
 #include <cstring>
 #include <optional>
 #include <vector>
+#include <iostream>
 
 namespace {
     std::string readFile(const std::string& filePath) {
@@ -62,11 +64,7 @@ namespace {
         // HALT
 
         std::string sanitizedLine = line;
-        for (auto c : sanitizedLine) {
-            if (c == ',') {
-                c = ' '; // replace commas with spaces for easier tokenization
-            }
-        }
+        std::replace(sanitizedLine.begin(), sanitizedLine.end(), ',', ' ');
 
         std::istringstream lineStream(sanitizedLine);
         std::vector<std::string> tokens;
@@ -76,20 +74,24 @@ namespace {
             tokens.push_back(token);
         }
 
+        std::cout << "### Tokens: ";
+        for (const auto& token : tokens) {
+            std::cout << token << " ";
+        }
+        std::cout << std::endl;
+
         if (tokens.empty()) {
             return std::nullopt;
         }
 
         Instruction inst;
         if (tokens[0] == "MOV") {
-            inst.opCode = OpCode::MOV;
-            if (tokens.size() < 3) {
+            if (tokens.size() != 3) {
                 return std::nullopt; // invalid number of operands for MOV
             }
-            // destination operand
-            inst.operands.push_back(makeOperand(tokens[1]));
-            // source operand
-            inst.operands.push_back(makeOperand(tokens[2]));
+            inst.opCode = OpCode::MOV;
+            inst.operands.push_back(makeOperand(tokens[1])); // dest
+            inst.operands.push_back(makeOperand(tokens[2])); // src
         } else if (tokens[0] == "ADD" ||
                    tokens[0] == "SUB" ||
                    tokens[0] == "MUL" ||
@@ -131,7 +133,7 @@ namespace {
             return std::nullopt; // invalid opcode
         }
 
-        return std::nullopt;
+        return std::optional<Instruction>(inst);
     }
 }
 
@@ -160,4 +162,31 @@ std::shared_ptr<Instructions> Parser::getInstructions() {
         loadAndValidateInstructions();
     }
     return _instructions;
+}
+
+void Parser::dumpInstructions() {
+    if (!_instructions) {
+        std::cout << "No instructions loaded." << std::endl;
+        return;
+    }
+
+    for (const auto& inst : *_instructions) {
+        std::cout << "OpCode: ";
+        switch (inst.opCode) {
+            case OpCode::MOV: std::cout << "MOV"; break;
+            case OpCode::ADD: std::cout << "ADD"; break;
+            case OpCode::SUB: std::cout << "SUB"; break;
+            case OpCode::MUL: std::cout << "MUL"; break;
+            case OpCode::DIV: std::cout << "DIV"; break;
+            case OpCode::PRINT: std::cout << "PRINT"; break;
+            case OpCode::JMP: std::cout << "JMP"; break;
+            case OpCode::JZ: std::cout << "JZ"; break;
+            case OpCode::HALT: std::cout << "HALT"; break;
+        }
+        std::cout << " Operands: ";
+        for (const auto& operand : inst.operands) {
+            std::cout << operand.value << " ";
+        }
+        std::cout << std::endl;
+    }
 }

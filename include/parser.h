@@ -12,6 +12,7 @@ class Parser {
         // only get back parsed instructions
         // if not yet loaded or validated, return nullptr
         std::shared_ptr<Instructions> getInstructions();
+        void dumpInstructions();
 
     private:
         void loadAndValidateInstructions();

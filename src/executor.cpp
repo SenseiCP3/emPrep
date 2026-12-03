@@ -1,11 +1,88 @@
 #include <executor.h>
+#include <iostream>
 
+Executor::Executor(const std::shared_ptr<Instructions>& instructions) :
+    _instructions(instructions)
+{
 
-Executor::Executor(const std::shared_ptr<Instructions>& instructions) {
-    _instructions = instructions;
 }
 
 void Executor::run() {
+    if (!_instructions) {
+        std::cout << "No instructions to execute." << std::endl;
+        return;
+    }
 
+    auto& instructions = *_instructions;
+    while (!halted && program_counter < instructions.size()) {
+        auto& inst = instructions[program_counter];
+        // execute the instruction here
+        switch (inst.opCode) {
+            case OpCode::MOV:
+                {
+                    auto op0Type = inst.operands[0].type;
+                    auto op1Type = inst.operands[1].type;
+                    if (op0Type != OperandType::REGISTER) {
+                        throw std::runtime_error("MOV destination operand must be a register");
+                    }
+                    if (op1Type != OperandType::REGISTER && op1Type != OperandType::IMMEDIATE) {
+                        throw std::runtime_error("MOV source operand must be a register or immediate value");
+                    }
+                    int op1Val = (op1Type == OperandType::IMMEDIATE) ?
+                                    atoi(inst.operands[1].value.c_str()) : simpRegisters[inst.operands[1].value];
+                    simpRegisters[inst.operands[0].value] = op1Val;
+                }
+                break;
+            case OpCode::ADD:
+            case OpCode::SUB:
+            case OpCode::MUL:
+            case OpCode::DIV:
+                {
+                    // handle arithmetic instructions (ADD, SUB, MUL, DIV)
+                    auto op0Type = inst.operands[0].type;
+                    auto op1Type = inst.operands[1].type;
+                    auto op2Type = inst.operands[2].type;
+                    if (op0Type != OperandType::REGISTER) {
+                        throw std::runtime_error("Arithmetic sink operand must be a register");
+                    }
+                    if (op1Type == OperandType::LABEL || op2Type == OperandType::LABEL) {
+                        throw std::runtime_error("Arithmetic instruction with label operand");
+                        break;
+                    }
+                    int op1Val = (op1Type == OperandType::IMMEDIATE) ?
+                                    atoi(inst.operands[1].value.c_str()) : simpRegisters[inst.operands[0].value];
+                    int op2Val = (op2Type == OperandType::IMMEDIATE) ?
+                                    atoi(inst.operands[2].value.c_str()) : simpRegisters[inst.operands[1].value];
+                    int result = (inst.opCode == OpCode::ADD) ? op1Val + op2Val :
+                               (inst.opCode == OpCode::SUB) ? op1Val - op2Val :
+                               (inst.opCode == OpCode::MUL) ? op1Val * op2Val :
+                               (inst.opCode == OpCode::DIV) ? op1Val / op2Val : 0;
+                    simpRegisters[inst.operands[0].value] = result;
+                }
+                break;
+            case OpCode::PRINT:
+                {
+                    auto operand1Type = inst.operands[0].type;
+                    if (operand1Type == OperandType::IMMEDIATE) {
+                        std::cout << inst.operands[0].value << std::endl;
+                    } else if (operand1Type == OperandType::REGISTER) {
+                        std::cout << simpRegisters[inst.operands[0].value] << std::endl;
+                    } else { // LABEL
+                        // no-op
+                    }
+                }
+                break;
+            case OpCode::JMP:
+                // handle JMP instruction
+                break;
+            case OpCode::JZ:
+                // handle JZ instruction
+                break;
+            case OpCode::HALT:
+                halted = true;
+                break;
+        }
+        program_counter++;
+    }
     
 }

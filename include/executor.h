@@ -18,7 +18,7 @@ class Executor {
         // do we simple way??? and support integer only?
         //std::vector<int> simpleRegs;
 
-        int program_counter = 0;
+        unsigned int program_counter = 0;
         bool halted = false;
         std::shared_ptr<Instructions> _instructions;
 
