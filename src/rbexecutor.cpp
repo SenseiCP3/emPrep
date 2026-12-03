@@ -1,7 +1,9 @@
-#include <registerbasedexecutor.h>
+#include <rbexecutor.h>
 #include <iostream>
 
-RegisterBasedExecutor::RegisterBasedExecutor(
+using namespace registerbased;
+
+RBExecutor::RBExecutor(
     const std::shared_ptr<Instructions>& instructions,
     const std::unordered_map<std::string, size_t>& labels
 ) :
@@ -11,13 +13,15 @@ RegisterBasedExecutor::RegisterBasedExecutor(
 
 }
 
-void RegisterBasedExecutor::run() {
+void RBExecutor::run() {
     if (!_instructions) {
         std::cout << "No instructions to execute." << std::endl;
         return;
     }
 
     auto& instructions = *_instructions;
+    // Ensure the program counter is initialized
+    program_counter = 0;
     while (!halted && program_counter < instructions.size()) {
         auto& inst = instructions[program_counter];
         bool jumped = false;

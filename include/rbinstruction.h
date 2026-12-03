@@ -8,6 +8,8 @@
     Assembly Instruction Definitions
 */
 
+namespace registerbased {
+
 enum class OpCode {
     MOV,   // MOV R1, 123
     ADD,   // ADD R3, R1, R2  
@@ -45,5 +47,6 @@ struct Instruction {
 // Index to the vector is the instruction address (program counter)
 using Instructions = std::vector<Instruction>;
 
+} // namespace registerbased
 
 #endif

@@ -6,11 +6,11 @@
 #include <string>
 #include <variant>
 #include <memory>
-#include <instruction.h>
+#include <rbinstruction.h>
 
 using ValueType = std::variant<int, double, std::string>;
 
-class RegisterBasedExecutor {
+class RBExecutor {
     private:
         // "register name", "value"
         std::unordered_map<std::string, ValueType> registers;
@@ -20,15 +20,15 @@ class RegisterBasedExecutor {
 
         unsigned int program_counter = 0;
         bool halted = false;
-        std::shared_ptr<Instructions> _instructions;
+        std::shared_ptr<registerbased::Instructions> _instructions;
         std::unordered_map<std::string, size_t> _labels;
 
     public:
-        RegisterBasedExecutor(
-            const std::shared_ptr<Instructions>& instructions,
+        RBExecutor(
+            const std::shared_ptr<registerbased::Instructions>& instructions,
             const std::unordered_map<std::string, size_t>& labels
         );
-        ~RegisterBasedExecutor() = default;
+        ~RBExecutor() = default;
 
         void run();
 };

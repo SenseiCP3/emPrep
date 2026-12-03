@@ -1,4 +1,4 @@
-#include <parser.h>
+#include <rbparser.h>
 
 #include <algorithm>
 #include <fstream>
@@ -9,6 +9,8 @@
 #include <vector>
 #include <iostream>
 #include <variant>
+
+using namespace registerbased;
 
 namespace {
     std::string readFile(const std::string& filePath) {
@@ -22,7 +24,7 @@ namespace {
     }
 }
 
-Parser::Parser(const std::string& filePath)
+RBParser::RBParser(const std::string& filePath)
     : _filePath(filePath)
 {
 
@@ -144,7 +146,7 @@ namespace {
     }
 }
 
-void Parser::loadAndValidateInstructions() {
+void RBParser::loadAndValidateInstructions() {
     std::string content = readFile(_filePath);
     // trim whitespace on each line
     std::istringstream stream(content);
@@ -170,21 +172,21 @@ void Parser::loadAndValidateInstructions() {
     _instructions = std::make_shared<Instructions>(instructions);
 }
 
-std::shared_ptr<Instructions> Parser::getInstructions() {
+std::shared_ptr<Instructions> RBParser::getInstructions() {
     if (!_instructions) {
         loadAndValidateInstructions();
     }
     return _instructions;
 }
 
-std::unordered_map<std::string, size_t> Parser::getLabels() {
+std::unordered_map<std::string, size_t> RBParser::getLabels() {
     if (!_instructions) {
         loadAndValidateInstructions();
     }
     return _labels;
 }
 
-void Parser::dumpInstructions() {
+void RBParser::dumpInstructions() {
     if (!_instructions) {
         std::cout << "No instructions loaded." << std::endl;
         return;

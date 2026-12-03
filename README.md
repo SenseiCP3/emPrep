@@ -23,8 +23,12 @@ What data types do we allow in our operation?
 ## Build and run:
 ```
   ./buildme.sh
-  ./emPrepExec examples/test1.asm
-  ./emPrepExec examples/test2.asm
+register-based assembly files
+  ./emPrepExec -r examples/test1.asm
+  ./emPrepExec -r examples/test2.asm 
+stack-based assembly files
+  ./emPrepExec -s examples/test3.asm
+  ./emPrepExec -s examples/test4.asm 
 ```
 
 ## add .vscode/launch.json
