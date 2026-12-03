@@ -1,6 +1,8 @@
 #include <iostream>
 #include <rbparser.h>
 #include <rbexecutor.h>
+#include <sbparser.h>
+
 #include <string>
 
 int main(int argc, char* argv[]) {
@@ -20,7 +22,14 @@ int main(int argc, char* argv[]) {
     const std::string filePath = (argc == 2) ? argv[1] : argv[2];
 
     if (stackBased) {
+        SBParser stackBasedParser(filePath);
+        if (!stackBasedParser.getInstructions()) {
+            std::cerr << "Failed to load and validate instructions." << std::endl;
+            return 1;
+        }
+        stackBasedParser.dumpInstructions();
 
+        
     } else {
         RBParser registerBasedParser(filePath);
         if (!registerBasedParser.getInstructions()) {

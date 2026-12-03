@@ -148,11 +148,8 @@ namespace {
 
 void RBParser::loadAndValidateInstructions() {
     std::string content = readFile(_filePath);
-    // trim whitespace on each line
     std::istringstream stream(content);
     std::string line;
-    std::string trimmedContent;
-
     Instructions instructions;
     while (std::getline(stream, line)) {
         auto parsed = processLine(line);
