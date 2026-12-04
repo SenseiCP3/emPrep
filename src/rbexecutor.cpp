@@ -4,26 +4,27 @@
 using namespace RegisterBased;
 
 RBExecutor::RBExecutor(
-    const std::shared_ptr<Instructions>& instructions,
-    const std::unordered_map<std::string, size_t>& labels
-) :
-    _instructions(instructions),
-    _labels(labels)
+    //const std::shared_ptr<Instructions>& instructions,
+    //const std::unordered_map<std::string, size_t>& labels
+) //: _instructions(instructions),
+  //  _labels(labels)
 {
 
 }
 
-void RBExecutor::run() {
-    if (!_instructions) {
+void RBExecutor::run(
+    const Instructions& instructions,
+    const std::unordered_map<std::string, size_t>& labelsToAddress
+) {
+    if (instructions.empty()) {
         std::cout << "No instructions to execute." << std::endl;
         return;
     }
 
-    auto& instructions = *_instructions;
-    // Ensure the program counter is initialized
-    program_counter = 0;
-    while (!halted && program_counter < instructions.size()) {
-        auto& inst = instructions[program_counter];
+    bool halted = false; // last instruction to bailout
+    size_t programCounter = 0;
+    while (!halted && programCounter < instructions.size()) {
+        auto& inst = instructions[programCounter];
         bool jumped = false;
         // execute the instruction here
         switch (inst.opCode) {
@@ -89,7 +90,7 @@ void RBExecutor::run() {
                     }
                     auto labelName = inst.operands[0].value;
                     // per label's value, set next pc
-                    program_counter = _labels[labelName];
+                    programCounter = labelsToAddress.at(labelName);
                     jumped = true;
                 }
                 break;
@@ -108,7 +109,7 @@ void RBExecutor::run() {
                     // jump to the specified label if the register is zero
                     if (simpRegisters[regName] == 0) {
                         // per label's value, set next pc
-                        program_counter = _labels[labelName];
+                        programCounter = labelsToAddress.at(labelName);
                         jumped = true;
                     }
                 }
@@ -118,7 +119,7 @@ void RBExecutor::run() {
                 break;
         }
         if (!jumped) {
-            program_counter++;
+            programCounter++;
         }
     }
     

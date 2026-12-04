@@ -25,26 +25,28 @@ int main(int argc, char* argv[]) {
 
     if (stackBased) {
         SBParser stackBasedParser(filePath);
-        if (!stackBasedParser.getInstructions()) {
+        const auto& instructions = stackBasedParser.getInstructions();
+        const auto& labelsToAddress = stackBasedParser.getLabels();
+        if (instructions.empty() || labelsToAddress.empty()) {
             std::cerr << "Failed to load and validate instructions." << std::endl;
             return 1;
         }
         stackBasedParser.dumpInstructionsAndLabels();
 
-        SBExecutor stackBasedExecutor(
-            stackBasedParser.getInstructions(), stackBasedParser.getLabels());
-        stackBasedExecutor.run();        
+        SBExecutor stackBasedExecutor;
+        stackBasedExecutor.run(instructions, labelsToAddress);
     } else {
         RBParser registerBasedParser(filePath);
-        if (!registerBasedParser.getInstructions()) {
+        const auto& instructions = registerBasedParser.getInstructions();
+        const auto& labelsToAddress = registerBasedParser.getLabels();
+        if (instructions.empty() || labelsToAddress.empty()) {
             std::cerr << "Failed to load and validate instructions." << std::endl;
             return 1;
         }
         registerBasedParser.dumpInstructionsAndLabels();
 
-        RBExecutor regBasedExecutor(
-            registerBasedParser.getInstructions(), registerBasedParser.getLabels());
-        regBasedExecutor.run();
+        RBExecutor regBasedExecutor;
+        regBasedExecutor.run(instructions, labelsToAddress);
     }
 
     return 0;

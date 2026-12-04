@@ -25,7 +25,7 @@ namespace {
 }
 
 RBParser::RBParser(const std::string& filePath)
-    : _filePath(filePath)
+    : filePath_(filePath)
 {
 
 }
@@ -147,49 +147,48 @@ namespace {
 }
 
 void RBParser::loadAndValidateInstructions() {
-    std::string content = readFile(_filePath);
+    std::string content = readFile(filePath_);
     std::istringstream stream(content);
     std::string line;
-    Instructions instructions;
+
+    instructions_.clear();
     while (std::getline(stream, line)) {
         auto parsed = processLine(line);
         if (!parsed) {
             continue; // blank line
         }
         if (auto inst = std::get_if<Instruction>(&parsed.value())) {
-            instructions.push_back(*inst);
+            instructions_.push_back(*inst);
         } else {
             // it's a label, store it in the _labels map
             auto label = std::get<Label>(parsed.value());
             // whatever the current size is, should be address of the next instruction
-            _labels[label.name] = instructions.size();
+            labelsToAddress_[label.name] = instructions_.size();
         }
     }
-    // if we get here, all lines were valid
-    _instructions = std::make_shared<Instructions>(instructions);
 }
 
-std::shared_ptr<Instructions> RBParser::getInstructions() {
-    if (!_instructions) {
+const Instructions& RBParser::getInstructions() {
+    if (instructions_.empty()) {
         loadAndValidateInstructions();
     }
-    return _instructions;
+    return instructions_;
 }
 
-std::unordered_map<std::string, size_t> RBParser::getLabels() {
-    if (!_instructions) {
+const std::unordered_map<std::string, size_t>& RBParser::getLabels() {
+    if (instructions_.empty()) {
         loadAndValidateInstructions();
     }
-    return _labels;
+    return labelsToAddress_;
 }
 
 void RBParser::dumpInstructionsAndLabels() {
-    if (!_instructions) {
+    if (instructions_.empty()) {
         std::cout << "No instructions loaded." << std::endl;
         return;
     }
 
-    for (const auto& inst : *_instructions) {
+    for (const auto& inst : instructions_) {
         std::cout << "OpCode: ";
         switch (inst.opCode) {
             case OpCode::MOV: std::cout << "MOV"; break;
@@ -208,7 +207,7 @@ void RBParser::dumpInstructionsAndLabels() {
         }
         std::cout << std::endl;
     }
-    for (auto l : _labels) {
+    for (auto l : labelsToAddress_) {
         std::cout << "Label: " << l.first << " at address: " << l.second << std::endl;
     }
 }

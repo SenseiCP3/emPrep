@@ -11,20 +11,17 @@ class RBParser {
     public:
         RBParser(const std::string& filePath);
 
-        // only get back parsed instructions
-        // if not yet loaded or validated, return nullptr
-        std::shared_ptr<RegisterBased::Instructions> getInstructions();
-        std::unordered_map<std::string, size_t> getLabels();
-        
+        const RegisterBased::Instructions& getInstructions();
+        const std::unordered_map<std::string, size_t>& getLabels();
         void dumpInstructionsAndLabels();
 
     private:
         void loadAndValidateInstructions();
 
     private:
-        std::shared_ptr<RegisterBased::Instructions> _instructions = nullptr;
-        std::unordered_map<std::string, size_t> _labels;
-        std::string _filePath;
+        RegisterBased::Instructions instructions_;
+        std::unordered_map<std::string, size_t> labelsToAddress_;
+        std::string filePath_;
 };
 
 #endif // RBPARSER_H

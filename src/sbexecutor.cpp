@@ -3,26 +3,26 @@
 
 using namespace StackBased;
 
-SBExecutor::SBExecutor(
-    const std::shared_ptr<StackBased::Instructions>& instructions,
-    const std::unordered_map<std::string, size_t>& labels
-) : _instructions(instructions), _labels(labels) {
+SBExecutor::SBExecutor()
+{
 
 }
 
-void SBExecutor::run() {
-
-    if (!_instructions) {
+void SBExecutor::run(
+    const StackBased::Instructions& instructions,
+    const std::unordered_map<std::string, size_t>& labelsToAddress
+)
+{
+    if (instructions.empty()) {
         std::cout << "No instructions to execute." << std::endl;
         return;
     }
-    program_counter = 0;
 
-    auto instructions = *_instructions;
-    bool jumped = false;
-    while (!halted && program_counter < instructions.size()) {
-        jumped = false;
-        auto instruction = instructions[program_counter];
+    size_t programCounter = 0; // init PC
+    bool halted = false; // last instruction to bailout
+    while (!halted && programCounter < instructions.size()) {
+        bool jumped = false;
+        auto instruction = instructions[programCounter];
         switch (instruction.opCode) {
             case OpCode::PUSH: // 1 operand, push to stack
                 {
@@ -72,8 +72,8 @@ void SBExecutor::run() {
             case OpCode::JMP:  // 1 operand, jump to label
                 {
                     auto labelName = instruction.operands[0].value;
-                    int jumpAddress = _labels[labelName];  // label to address
-                    program_counter = jumpAddress;
+                    int jumpAddress = labelsToAddress.at(labelName);  // label to address
+                    programCounter = jumpAddress;
                     jumped = true;
                 }
                 break;
@@ -82,8 +82,8 @@ void SBExecutor::run() {
                     int topValue = _stack.top(); _stack.pop();
                     if (topValue == 0) {
                         auto labelName = instruction.operands[0].value;
-                        int jumpAddress = _labels[labelName];  // label to address
-                        program_counter = jumpAddress;
+                        int jumpAddress = labelsToAddress.at(labelName);  // label to address
+                        programCounter = jumpAddress;
                         jumped = true;
                     }
                 }
@@ -94,8 +94,8 @@ void SBExecutor::run() {
         }
 
         if (!jumped) {
-            // only process next instruction if not jumped
-            program_counter++;
+            // only do next instruction if not jumped
+            programCounter++;
         }
     }
 }

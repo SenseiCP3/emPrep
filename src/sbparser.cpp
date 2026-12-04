@@ -8,27 +8,30 @@
 
 using namespace StackBased;
 
-SBParser::SBParser(const std::string& filePath) : _filePath(filePath) {
+SBParser::SBParser(const std::string& filePath) : filePath_(filePath) {
 
 }
 
-std::shared_ptr<StackBased::Instructions> SBParser::getInstructions() {
-    if (!_instructions) {
+const StackBased::Instructions& SBParser::getInstructions() {
+    if (instructions_.empty()) {
         loadAndValidateInstructions();
     }
-    return _instructions;
+    return instructions_;
 }
 
-std::unordered_map<std::string, size_t> SBParser::getLabels() {
-    return _labels;
+const std::unordered_map<std::string, size_t>& SBParser::getLabels() {
+    if (instructions_.empty()) {
+        loadAndValidateInstructions();
+    }
+    return labelsToAddress_;
 }
 
 void SBParser::dumpInstructionsAndLabels() {
-    if (!_instructions) {
+    if (instructions_.empty()) {
         std::cout << "No instructions loaded." << std::endl;
         return;
     }
-    for (auto inst : *_instructions) {
+    for (auto inst : instructions_) {
         std::cout << ((inst.opCode==OpCode::PUSH) ? "PUSH" :
                         (inst.opCode==OpCode::ADD) ? "ADD" :
                         (inst.opCode==OpCode::SUB) ? "SUB" :
@@ -47,7 +50,7 @@ void SBParser::dumpInstructionsAndLabels() {
         }
         std::cout << std::endl;
     }
-    for (auto l : _labels) {
+    for (auto l : labelsToAddress_) {
         std::cout << "Label: " << l.first << " at address: " << l.second << std::endl;
     }
 }
@@ -120,7 +123,7 @@ namespace {
 };
 
 void SBParser::loadAndValidateInstructions() {
-    std::string content = readFile(_filePath);
+    std::string content = readFile(filePath_);
     std::istringstream stream(content);
     std::string line;
     Instructions instructions;
@@ -132,11 +135,11 @@ void SBParser::loadAndValidateInstructions() {
         if (auto inst = std::get_if<Instruction>(&parsed.value())) {
             instructions.push_back(*inst);
         } else {
-            // it's a label, store it in the _labels map
+            // it's a label, bookkeep in hash
             auto label = std::get<Label>(parsed.value());
             // whatever the current size is, should be address of the next instruction
-            _labels[label.name] = instructions.size();
+            labelsToAddress_[label.name] = instructions.size();
         }
     }
-    _instructions = std::make_shared<Instructions>(instructions);
+    instructions_ = instructions;
 }

@@ -15,19 +15,15 @@ class SBExecutor {
         std::stack<int> _stack;
         // TODO...
         // std::stack<std::variant<int, double, std::string>> _stack;
-        std::shared_ptr<StackBased::Instructions> _instructions;
-        std::unordered_map<std::string, size_t> _labels;
-        unsigned int program_counter = 0;
-        bool halted = false;
 
     public:
-        SBExecutor(
-            const std::shared_ptr<StackBased::Instructions>& instructions,
-            const std::unordered_map<std::string, size_t>& labels
-        );
+        SBExecutor();
         ~SBExecutor() = default;
 
-        void run();
+        void run(
+            const StackBased::Instructions& instructions,
+            const std::unordered_map<std::string, size_t>& labelsToAddress
+        );
 };
 
 #endif
