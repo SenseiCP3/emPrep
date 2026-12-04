@@ -1,4 +1,5 @@
-#include "sbparser.h"
+#include <sbparser.h>
+#include <util.h>
 
 #include <iostream>
 #include <fstream>
@@ -56,16 +57,6 @@ void SBParser::dumpInstructionsAndLabels() {
 }
 
 namespace {
-    std::string readFile(const std::string& filePath) {
-        std::ifstream file(filePath);
-        if (!file.is_open()) {
-            throw std::runtime_error("Failed to open file: " + filePath);
-        }
-        std::ostringstream ss;
-        ss << file.rdbuf();
-        return ss.str();
-    }
-
     using ParsedLine = std::variant<Instruction, Label>;
     std::optional<ParsedLine> processLine(const std::string& line) {
         std::istringstream stream(line);
@@ -83,6 +74,8 @@ namespace {
                 inst.opCode = OpCode::PUSH;
                 if (stream >> token) {
                     inst.operands.push_back({OperandType::IMMEDIATE, token});
+                } else {
+                    throw std::runtime_error("PUSH instruction requires an operand.");
                 }
             } else if (token == "ADD") {
                 inst.opCode = OpCode::ADD;
@@ -104,11 +97,15 @@ namespace {
                 inst.opCode = OpCode::JMP;
                 if (stream >> token) {
                     inst.operands.push_back({OperandType::LABEL, token});
+                } else {
+                    throw std::runtime_error("JMP instruction requires a label operand.");
                 }
             } else if (token == "JZ") {
                 inst.opCode = OpCode::JZ;
                 if (stream >> token) {
                     inst.operands.push_back({OperandType::LABEL, token});
+                } else {
+                    throw std::runtime_error("JZ instruction requires a label operand.");
                 }
             } else if (token == "HALT") {
                 inst.opCode = OpCode::HALT;
@@ -123,7 +120,7 @@ namespace {
 };
 
 void SBParser::loadAndValidateInstructions() {
-    std::string content = readFile(filePath_);
+    std::string content = Util::readFile(filePath_);
     std::istringstream stream(content);
     std::string line;
     Instructions instructions;

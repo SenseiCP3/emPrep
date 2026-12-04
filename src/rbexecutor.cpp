@@ -3,14 +3,7 @@
 
 using namespace RegisterBased;
 
-RBExecutor::RBExecutor(
-    //const std::shared_ptr<Instructions>& instructions,
-    //const std::unordered_map<std::string, size_t>& labels
-) //: _instructions(instructions),
-  //  _labels(labels)
-{
-
-}
+RBExecutor::RBExecutor() { }
 
 void RBExecutor::run(
     const Instructions& instructions,
@@ -89,7 +82,6 @@ void RBExecutor::run(
                         throw std::runtime_error("JMP operand must be a label");
                     }
                     auto labelName = inst.operands[0].value;
-                    // per label's value, set next pc
                     programCounter = labelsToAddress.at(labelName);
                     jumped = true;
                 }
@@ -108,7 +100,6 @@ void RBExecutor::run(
                     auto labelName = inst.operands[1].value;
                     // jump to the specified label if the register is zero
                     if (simpRegisters[regName] == 0) {
-                        // per label's value, set next pc
                         programCounter = labelsToAddress.at(labelName);
                         jumped = true;
                     }

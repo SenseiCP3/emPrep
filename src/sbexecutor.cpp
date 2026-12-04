@@ -3,10 +3,7 @@
 
 using namespace StackBased;
 
-SBExecutor::SBExecutor()
-{
-
-}
+SBExecutor::SBExecutor() { }
 
 void SBExecutor::run(
     const StackBased::Instructions& instructions,

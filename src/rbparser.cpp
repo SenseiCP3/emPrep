@@ -1,4 +1,5 @@
 #include <rbparser.h>
+#include <util.h>
 
 #include <algorithm>
 #include <fstream>
@@ -11,18 +12,6 @@
 #include <variant>
 
 using namespace RegisterBased;
-
-namespace {
-    std::string readFile(const std::string& filePath) {
-        std::ifstream file(filePath);
-        if (!file.is_open()) {
-            throw std::runtime_error("Failed to open file: " + filePath);
-        }
-        std::string content((std::istreambuf_iterator<char>(file)),
-                            std::istreambuf_iterator<char>());
-        return content;
-    }
-}
 
 RBParser::RBParser(const std::string& filePath)
     : filePath_(filePath)
@@ -54,18 +43,6 @@ namespace {
 
     using ParsedLine = std::variant<Instruction, Label>;
     std::optional<ParsedLine> processLine(const std::string& line) {
-        // tokenize the line into individual tokens
-        // examples:
-        // MOV R1, 123
-        // ADD R3, R1, R2  
-        // SUB R3, R1, R2
-        // MUL R3, R1, R2
-        // DIV R3, R1, R2
-        // PRINT R1
-        // JMP <label>
-        // JZ R1, <label>
-        // HALT
-
         std::string sanitizedLine = line;
         std::replace(sanitizedLine.begin(), sanitizedLine.end(), ',', ' ');
 
@@ -76,12 +53,6 @@ namespace {
         while (lineStream >> token) {
             tokens.push_back(token);
         }
-
-        std::cout << "### Tokens: ";
-        for (const auto& token : tokens) {
-            std::cout << token << " ";
-        }
-        std::cout << std::endl;
 
         if (tokens.empty()) {
             return std::nullopt;
@@ -147,7 +118,7 @@ namespace {
 }
 
 void RBParser::loadAndValidateInstructions() {
-    std::string content = readFile(filePath_);
+    std::string content = Util::readFile(filePath_);
     std::istringstream stream(content);
     std::string line;
 
