@@ -6,7 +6,8 @@
 #include <string>
 #include <variant>
 #include <memory>
-#include <rbinstruction.h>
+
+#include <instructions.h>
 
 using ValueType = std::variant<int, double, std::string>;
 
@@ -19,12 +20,12 @@ class RBExecutor {
 
         unsigned int program_counter = 0;
         bool halted = false;
-        std::shared_ptr<registerbased::Instructions> _instructions;
+        std::shared_ptr<RegisterBased::Instructions> _instructions;
         std::unordered_map<std::string, size_t> _labels;
 
     public:
         RBExecutor(
-            const std::shared_ptr<registerbased::Instructions>& instructions,
+            const std::shared_ptr<RegisterBased::Instructions>& instructions,
             const std::unordered_map<std::string, size_t>& labels
         );
         ~RBExecutor() = default;

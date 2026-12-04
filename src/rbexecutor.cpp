@@ -1,7 +1,7 @@
 #include <rbexecutor.h>
 #include <iostream>
 
-using namespace registerbased;
+using namespace RegisterBased;
 
 RBExecutor::RBExecutor(
     const std::shared_ptr<Instructions>& instructions,

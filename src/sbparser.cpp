@@ -6,14 +6,13 @@
 #include <optional>
 #include <variant>
 
-using namespace stackbasedinstruction;
+using namespace StackBased;
 
 SBParser::SBParser(const std::string& filePath) : _filePath(filePath) {
 
 }
 
-
-std::shared_ptr<stackbasedinstruction::Instructions> SBParser::getInstructions() {
+std::shared_ptr<StackBased::Instructions> SBParser::getInstructions() {
     if (!_instructions) {
         loadAndValidateInstructions();
     }
@@ -25,26 +24,6 @@ std::unordered_map<std::string, size_t> SBParser::getLabels() {
 }
 
 void SBParser::dumpInstructionsAndLabels() {
-/*
-    struct Instruction {
-        OpCode opCode;
-        std::vector<Operand> operands; // for stack-based it's typucally empty or at most one operand (for PUSH, PRINT, JMP, JZ)
-    };
-    // Index to the vector is the instruction address (program counter)
-    using Instructions = std::vector<Instruction>;
-    PUSH, // 1 operand, push to stack
-    ADD,  // 0 operand, pop 2 from stack, push result
-    SUB,  // 0 operand, pop 2 from stack, push result
-    MUL,  // 0 operand, pop 2 from stack, push result
-    DIV,  // 0 operand, pop 2 from stack, push result
-    PRINT, // 0 operand, pop 1 from stack, print it
-    POP,  // 0 operand, pop 1 from stack
-    DUP,  // 0 operand, duplicate top of stack
-    SWAP,  // 0 operands: exchange the top two stack values
-    JMP,  // 1 operand, jump to label
-    JZ,   // 1 operand, jump to label if top of stack is zero
-    HALT  // 0 operand, stop execution
-*/
     if (!_instructions) {
         std::cout << "No instructions loaded." << std::endl;
         return;

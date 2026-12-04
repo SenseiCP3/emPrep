@@ -1,10 +1,10 @@
 #include "sbexecutor.h"
 #include <iostream>
 
-using namespace stackbasedinstruction;
+using namespace StackBased;
 
 SBExecutor::SBExecutor(
-    const std::shared_ptr<stackbasedinstruction::Instructions>& instructions,
+    const std::shared_ptr<StackBased::Instructions>& instructions,
     const std::unordered_map<std::string, size_t>& labels
 ) : _instructions(instructions), _labels(labels) {
 

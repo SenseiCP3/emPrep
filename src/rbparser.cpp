@@ -10,7 +10,7 @@
 #include <iostream>
 #include <variant>
 
-using namespace registerbased;
+using namespace RegisterBased;
 
 namespace {
     std::string readFile(const std::string& filePath) {

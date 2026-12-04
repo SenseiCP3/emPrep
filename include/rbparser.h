@@ -5,7 +5,7 @@
 #include <memory>
 #include <unordered_map>
 
-#include <rbinstruction.h>
+#include <instructions.h>
 
 class RBParser {
     public:
@@ -13,7 +13,7 @@ class RBParser {
 
         // only get back parsed instructions
         // if not yet loaded or validated, return nullptr
-        std::shared_ptr<registerbased::Instructions> getInstructions();
+        std::shared_ptr<RegisterBased::Instructions> getInstructions();
         std::unordered_map<std::string, size_t> getLabels();
         
         void dumpInstructionsAndLabels();
@@ -22,7 +22,7 @@ class RBParser {
         void loadAndValidateInstructions();
 
     private:
-        std::shared_ptr<registerbased::Instructions> _instructions = nullptr;
+        std::shared_ptr<RegisterBased::Instructions> _instructions = nullptr;
         std::unordered_map<std::string, size_t> _labels;
         std::string _filePath;
 };

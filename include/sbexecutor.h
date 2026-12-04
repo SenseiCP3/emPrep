@@ -4,9 +4,10 @@
 #include <vector>
 #include <string>
 #include <stack>
-#include <sbinstruction.h>
 #include <memory>
 #include <unordered_map>
+
+#include <instructions.h>
 
 class SBExecutor {
     private:
@@ -14,14 +15,14 @@ class SBExecutor {
         std::stack<int> _stack;
         // TODO...
         // std::stack<std::variant<int, double, std::string>> _stack;
-        std::shared_ptr<stackbasedinstruction::Instructions> _instructions;
+        std::shared_ptr<StackBased::Instructions> _instructions;
         std::unordered_map<std::string, size_t> _labels;
         unsigned int program_counter = 0;
         bool halted = false;
 
     public:
         SBExecutor(
-            const std::shared_ptr<stackbasedinstruction::Instructions>& instructions,
+            const std::shared_ptr<StackBased::Instructions>& instructions,
             const std::unordered_map<std::string, size_t>& labels
         );
         ~SBExecutor() = default;
