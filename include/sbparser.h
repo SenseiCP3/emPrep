@@ -17,7 +17,7 @@ class SBParser {
         std::shared_ptr<stackbasedinstruction::Instructions> getInstructions();
         std::unordered_map<std::string, size_t> getLabels();
         
-        void dumpInstructions();
+        void dumpInstructionsAndLabels();
 
     private:
         void loadAndValidateInstructions();

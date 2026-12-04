@@ -183,7 +183,7 @@ std::unordered_map<std::string, size_t> RBParser::getLabels() {
     return _labels;
 }
 
-void RBParser::dumpInstructions() {
+void RBParser::dumpInstructionsAndLabels() {
     if (!_instructions) {
         std::cout << "No instructions loaded." << std::endl;
         return;
@@ -207,5 +207,8 @@ void RBParser::dumpInstructions() {
             std::cout << operand.value << " ";
         }
         std::cout << std::endl;
+    }
+    for (auto l : _labels) {
+        std::cout << "Label: " << l.first << " at address: " << l.second << std::endl;
     }
 }

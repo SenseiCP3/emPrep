@@ -13,10 +13,9 @@ using ValueType = std::variant<int, double, std::string>;
 class RBExecutor {
     private:
         // "register name", "value"
-        std::unordered_map<std::string, ValueType> registers;
+        //std::unordered_map<std::string, ValueType> registers;
         std::unordered_map<std::string, int> simpRegisters;
-        // do we simple way??? and support integer only?
-        //std::vector<int> simpleRegs;
+        // do simple way and support integer only?
 
         unsigned int program_counter = 0;
         bool halted = false;

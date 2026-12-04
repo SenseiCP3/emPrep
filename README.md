@@ -27,8 +27,8 @@ register-based assembly files
   ./emPrepExec -r examples/test1.asm
   ./emPrepExec -r examples/test2.asm 
 stack-based assembly files
-  ./emPrepExec -s examples/test3.asm
-  ./emPrepExec -s examples/test4.asm 
+  ./emPrepExec -s examples/teststackbased1.asm
+  ./emPrepExec -s examples/teststackbased2.asm 
 ```
 
 ## add .vscode/launch.json

@@ -1,8 +1,10 @@
-#include <iostream>
 #include <rbparser.h>
 #include <rbexecutor.h>
-#include <sbparser.h>
 
+#include <sbparser.h>
+#include <sbexecutor.h>
+
+#include <iostream>
 #include <string>
 
 int main(int argc, char* argv[]) {
@@ -27,16 +29,18 @@ int main(int argc, char* argv[]) {
             std::cerr << "Failed to load and validate instructions." << std::endl;
             return 1;
         }
-        stackBasedParser.dumpInstructions();
+        stackBasedParser.dumpInstructionsAndLabels();
 
-        
+        SBExecutor stackBasedExecutor(
+            stackBasedParser.getInstructions(), stackBasedParser.getLabels());
+        stackBasedExecutor.run();        
     } else {
         RBParser registerBasedParser(filePath);
         if (!registerBasedParser.getInstructions()) {
             std::cerr << "Failed to load and validate instructions." << std::endl;
             return 1;
         }
-        registerBasedParser.dumpInstructions();
+        registerBasedParser.dumpInstructionsAndLabels();
 
         RBExecutor regBasedExecutor(
             registerBasedParser.getInstructions(), registerBasedParser.getLabels());

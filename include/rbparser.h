@@ -16,7 +16,7 @@ class RBParser {
         std::shared_ptr<registerbased::Instructions> getInstructions();
         std::unordered_map<std::string, size_t> getLabels();
         
-        void dumpInstructions();
+        void dumpInstructionsAndLabels();
 
     private:
         void loadAndValidateInstructions();

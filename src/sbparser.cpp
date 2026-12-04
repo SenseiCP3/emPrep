@@ -24,7 +24,7 @@ std::unordered_map<std::string, size_t> SBParser::getLabels() {
     return _labels;
 }
 
-void SBParser::dumpInstructions() {
+void SBParser::dumpInstructionsAndLabels() {
 /*
     struct Instruction {
         OpCode opCode;
@@ -67,6 +67,9 @@ void SBParser::dumpInstructions() {
             std::cout << operand.value << " ";
         }
         std::cout << std::endl;
+    }
+    for (auto l : _labels) {
+        std::cout << "Label: " << l.first << " at address: " << l.second << std::endl;
     }
 }
 
