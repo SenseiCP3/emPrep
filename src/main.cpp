@@ -16,7 +16,23 @@
 
 #include <iostream>
 #include <string>
-#include <memory>
+
+#ifdef NEW_VERSION
+namespace {
+template <typename Interpreter>
+int runInterpreter(Interpreter& interpreter) {
+    const auto& instructions = interpreter.getInstructions();
+    if (instructions.empty()) {
+        std::cerr << "Failed to load and validate instructions." << std::endl;
+        return 1;
+    }
+
+    interpreter.dumpInstructionsAndLabels();
+    interpreter.run();
+    return 0;
+}
+}
+#endif
 
 int main(int argc, char* argv[]) {
     if (argc < 2) {
@@ -39,22 +55,10 @@ int main(int argc, char* argv[]) {
 
     if (stackBased) {
         StackbasedInterpreter interpreter(filePath);
-        const auto& instructions = interpreter.getInstructions();
-        if (instructions.empty()) {
-            std::cerr << "Failed to load and validate instructions." << std::endl;
-            return 1;
-        }
-        interpreter.dumpInstructionsAndLabels();
-        interpreter.run();
+        return runInterpreter(interpreter);
     } else {
         RegisterBasedInterpreter interpreter(filePath);
-        const auto& instructions = interpreter.getInstructions();
-        if (instructions.empty()) {
-            std::cerr << "Failed to load and validate instructions." << std::endl;
-            return 1;
-        }
-        interpreter.dumpInstructionsAndLabels();
-        interpreter.run();
+        return runInterpreter(interpreter);
     }
 
 #else
