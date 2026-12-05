@@ -61,7 +61,6 @@ std::optional<std::variant<Instruction, Label>> StackbasedInterpreter::parseLine
             }
         } else if (token == "ADD") {
             inst.opCode = OpCode::ADD;
-            
         } else if (token == "SUB") {
             inst.opCode = OpCode::SUB;
         } else if (token == "MUL") {

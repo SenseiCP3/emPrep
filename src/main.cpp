@@ -16,6 +16,7 @@
 
 #include <iostream>
 #include <string>
+#include <memory>
 
 int main(int argc, char* argv[]) {
     if (argc < 2) {
@@ -33,7 +34,9 @@ int main(int argc, char* argv[]) {
 
     const std::string filePath = (argc == 2) ? argv[1] : argv[2];
 
+
 #ifdef NEW_VERSION
+
     if (stackBased) {
         StackbasedInterpreter interpreter(filePath);
         const auto& instructions = interpreter.getInstructions();
