@@ -19,10 +19,6 @@ class AssemblyInterpreter {
         virtual void run() = 0;
         virtual void dumpInstructionsAndLabels() = 0;
 
-    protected:
-        virtual std::optional<std::variant<InstructionType, Label>> parseLine(const std::string& line) = 0;
-
-    private:
         const std::vector<InstructionType>& getInstructions() const {
             loadAndValidateInstructionsIfNeeded();
             return instructions_;
@@ -31,8 +27,11 @@ class AssemblyInterpreter {
             loadAndValidateInstructionsIfNeeded();
             return labelsToAddress_;
         }
+    protected:
+        virtual std::optional<std::variant<InstructionType, Label>> parseLine(const std::string& line) const = 0;
 
-        void loadAndValidateInstructionsIfNeeded() {
+    private:
+        void loadAndValidateInstructionsIfNeeded() const {
             if (loaded_) {
                 return;
             }
@@ -60,9 +59,9 @@ class AssemblyInterpreter {
 
     protected:
         std::string filePath_;
-        std::vector<InstructionType> instructions_;
-        std::unordered_map<std::string, size_t> labelsToAddress_;
-        bool loaded_ = false;
+        mutable std::vector<InstructionType> instructions_;
+        mutable std::unordered_map<std::string, size_t> labelsToAddress_;
+        mutable bool loaded_ = false;
 };
 
 

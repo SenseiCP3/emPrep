@@ -1,8 +1,18 @@
+#define NEW_VERSION
+
+#ifdef NEW_VERSION
+// beautified version.
+#include <registerbasedinterpreter.h>
+#include <stackbasedinterpreter.h>
+
+#else
+// cruel version but more readable.
 #include <rbparser.h>
 #include <rbexecutor.h>
-
 #include <sbparser.h>
 #include <sbexecutor.h>
+
+#endif
 
 #include <iostream>
 #include <string>
@@ -23,6 +33,28 @@ int main(int argc, char* argv[]) {
 
     const std::string filePath = (argc == 2) ? argv[1] : argv[2];
 
+#ifdef NEW_VERSION
+    if (stackBased) {
+        StackbasedInterpreter interpreter(filePath);
+        const auto& instructions = interpreter.getInstructions();
+        if (instructions.empty()) {
+            std::cerr << "Failed to load and validate instructions." << std::endl;
+            return 1;
+        }
+        interpreter.dumpInstructionsAndLabels();
+        interpreter.run();
+    } else {
+        RegisterBasedInterpreter interpreter(filePath);
+        const auto& instructions = interpreter.getInstructions();
+        if (instructions.empty()) {
+            std::cerr << "Failed to load and validate instructions." << std::endl;
+            return 1;
+        }
+        interpreter.dumpInstructionsAndLabels();
+        interpreter.run();
+    }
+
+#else
     if (stackBased) {
         SBParser stackBasedParser(filePath);
         const auto& instructions = stackBasedParser.getInstructions();
@@ -48,6 +80,7 @@ int main(int argc, char* argv[]) {
         RBExecutor regBasedExecutor;
         regBasedExecutor.run(instructions, labelsToAddress);
     }
+#endif
 
     return 0;
 }

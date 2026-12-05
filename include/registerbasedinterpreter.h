@@ -13,5 +13,8 @@ class RegisterBasedInterpreter : public AssemblyInterpreter<RegisterBased::Instr
         void dumpInstructionsAndLabels() override;
 
     protected:
-        std::optional<std::variant<RegisterBased::Instruction, Label>> parseLine(const std::string& line) override;
+        std::optional<std::variant<RegisterBased::Instruction, Label>> parseLine(const std::string& line) const override;
+
+    private:
+        std::unordered_map<std::string, int> registers_; // simple registers for integers...
 };

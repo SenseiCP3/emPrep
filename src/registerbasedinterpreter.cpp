@@ -3,12 +3,9 @@
 #include <algorithm>
 #include <sstream>
 #include <iostream>
+#include <vector>
 
-using namespace RegisterBased;
-
-void RegisterBasedInterpreter::run() {
-
-}
+using namespace RegisterBased; // from instructions.h
 
 void RegisterBasedInterpreter::dumpInstructionsAndLabels() {
     if (instructions_.empty()) {
@@ -44,29 +41,32 @@ void RegisterBasedInterpreter::dumpInstructionsAndLabels() {
 }
 
 namespace {
-    bool isRegister(const std::string& token) {
+    bool isOperandRegister(const std::string& token) {
         return token.size() > 0 && token[0] == 'R';
     }
-    bool isImmediate(const std::string& token) {
+    bool isOperandImmediate(const std::string& token) {
         return token.size() > 0 && std::isdigit(token[0]);
     }
-    bool isLabel(const std::string& token) {
-        return !isRegister(token) && !isImmediate(token);
+    bool isOperandLabel(const std::string& token) {
+        return !isOperandRegister(token) && !isOperandImmediate(token);
     }
     Operand makeOperand(const std::string& token) {
-        if (isRegister(token)) {
+        if (isOperandRegister(token)) {
             return {OperandType::REGISTER, token};
-        } else if (isImmediate(token)) {
+        } else if (isOperandImmediate(token)) {
             return {OperandType::IMMEDIATE, token};
-        } else if (isLabel(token)) {
+        } else if (isOperandLabel(token)) {
             return {OperandType::LABEL, token};
         } else {
             throw std::runtime_error("Invalid operand: " + token);
         }
     }
+    bool isLabelLine(const std::vector<std::string>& tokens) {
+        return (tokens.size() == 1 && tokens[0].back() == ':');
+    }
 };
 
-std::optional<std::variant<RegisterBased::Instruction, Label>> RegisterBasedInterpreter::parseLine(const std::string& line) {
+std::optional<std::variant<RegisterBased::Instruction, Label>> RegisterBasedInterpreter::parseLine(const std::string& line) const {
     std::string sanitizedLine = line;
     std::replace(sanitizedLine.begin(), sanitizedLine.end(), ',', ' ');
 
@@ -128,14 +128,125 @@ std::optional<std::variant<RegisterBased::Instruction, Label>> RegisterBasedInte
     } else if (tokens[0] == "HALT") {
         inst.opCode = OpCode::HALT;
     } else {
-        // if it's a label, store it in the _labels map
-        if (tokens.size() == 1 && tokens[0].back() == ':') {
-            std::string label = tokens[0].substr(0, tokens[0].size() - 1);
-            return std::optional<Label>(Label{label});
+         if (isLabelLine(tokens)) {  // e.g. "blahLabel:"
+            std::string labelName = tokens[0].substr(0, tokens[0].size() - 1); // minus the ':'
+            return std::optional<Label>(Label{labelName});
         }
-        // otherwise, it's an invalid opcode
         return std::nullopt; // invalid opcode
     }
 
     return std::optional<Instruction>(inst);
 };
+
+void RegisterBasedInterpreter::run() {
+    if (instructions_.empty()) {
+        std::cout << "No instructions to execute." << std::endl;
+        return;
+    }
+
+    std::cout << "Running:" << std::endl;
+    bool halted = false; // last instruction to bailout
+    size_t programCounter = 0;
+    while (!halted && programCounter < instructions_.size()) {
+        auto& inst = instructions_[programCounter];
+        bool jumped = false;
+        // execute the instruction here
+        switch (inst.opCode) {
+            case OpCode::MOV:
+                {
+                    auto op0Type = inst.operands[0].type;
+                    auto op1Type = inst.operands[1].type;
+                    if (op0Type != OperandType::REGISTER) {
+                        throw std::runtime_error("MOV destination operand must be a register");
+                    }
+                    if (op1Type != OperandType::REGISTER && op1Type != OperandType::IMMEDIATE) {
+                        throw std::runtime_error("MOV source operand must be a register or immediate value");
+                    }
+                    int op1Val = (op1Type == OperandType::IMMEDIATE) ?
+                                    atoi(inst.operands[1].value.c_str()) : registers_[inst.operands[1].value];
+                    registers_[inst.operands[0].value] = op1Val;
+                }
+                break;
+            case OpCode::ADD:
+            case OpCode::SUB:
+            case OpCode::MUL:
+            case OpCode::DIV:
+                {
+                    // handle arithmetic instructions (ADD, SUB, MUL, DIV)
+                    auto op0Type = inst.operands[0].type;
+                    auto op1Type = inst.operands[1].type;
+                    auto op2Type = inst.operands[2].type;
+                    if (op0Type != OperandType::REGISTER) {
+                        throw std::runtime_error("Arithmetic sink operand must be a register");
+                    }
+                    if (op1Type == OperandType::LABEL || op2Type == OperandType::LABEL) {
+                        throw std::runtime_error("Arithmetic instruction with label operand");
+                        break;
+                    }
+                    int op1Val = (op1Type == OperandType::IMMEDIATE) ?
+                                    atoi(inst.operands[1].value.c_str()) : registers_[inst.operands[1].value];
+                    int op2Val = (op2Type == OperandType::IMMEDIATE) ?
+                                    atoi(inst.operands[2].value.c_str()) : registers_[inst.operands[2].value];
+                    int result = (inst.opCode == OpCode::ADD) ? op1Val + op2Val :
+                               (inst.opCode == OpCode::SUB) ? op1Val - op2Val :
+                               (inst.opCode == OpCode::MUL) ? op1Val * op2Val :
+                               (inst.opCode == OpCode::DIV) ? op1Val / op2Val : 0;
+                    registers_[inst.operands[0].value] = result;
+                }
+                break;
+            case OpCode::PRINT:
+                {
+                    auto operand1Type = inst.operands[0].type;
+                    if (operand1Type == OperandType::IMMEDIATE) {
+                        std::cout << inst.operands[0].value << std::endl;
+                    } else if (operand1Type == OperandType::REGISTER) {
+                        std::cout << registers_[inst.operands[0].value] << std::endl;
+                    } else { // LABEL
+                        // no-op
+                    }
+                }
+                break;
+            case OpCode::JMP:
+                {
+                    auto op0Type = inst.operands[0].type;
+                    if (op0Type != OperandType::LABEL) {
+                        throw std::runtime_error("JMP operand must be a label");
+                    }
+                    auto labelName = inst.operands[0].value;
+                    programCounter = labelsToAddress_.at(labelName);
+                    jumped = true;
+                }
+                break;
+            case OpCode::JZ:
+                {
+                    auto op0Type = inst.operands[0].type;
+                    auto op1Type = inst.operands[1].type;
+                    if (op0Type != OperandType::REGISTER) {
+                        throw std::runtime_error("JZ operand 0 must be a register");
+                    }
+                    if (op1Type != OperandType::LABEL) {
+                        throw std::runtime_error("JZ operand 1 must be a label");
+                    }
+                    auto regName = inst.operands[0].value;
+                    auto labelName = inst.operands[1].value;
+                    // jump to the specified label if the register is zero
+                    if (registers_[regName] == 0) {
+                        programCounter = labelsToAddress_.at(labelName);
+                        jumped = true;
+                    }
+                }
+                break;
+            case OpCode::HALT:
+                halted = true;
+                break;
+        }
+        if (!jumped) {
+            programCounter++;
+        } else {
+            if (programCounter >= instructions_.size()) {
+                throw std::runtime_error("Jumped to an invalid instruction address: " + std::to_string(programCounter));
+                break;
+            }
+        }
+    }
+}
