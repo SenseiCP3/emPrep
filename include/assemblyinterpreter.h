@@ -45,12 +45,13 @@ class AssemblyInterpreter {
             while (std::getline(stream, line)) {
                 auto parsed = parseLine(line);
                 if (!parsed) {
-                    continue;
+                    continue; // blank line
                 }
-                if (const auto* instruction = std::get_if<InstructionType>(&*parsed)) {
-                    instructions_.push_back(*instruction);
+                if (std::get_if<InstructionType>(&parsed.value())) {
+                    const auto& instruct = std::get<InstructionType>(parsed.value());
+                    instructions_.push_back(instruct);
                 } else {
-                    const auto& label = std::get<Label>(*parsed);
+                    const auto& label = std::get<Label>(parsed.value());
                     labelsToAddress_[label.name] = instructions_.size();
                 }
             }
