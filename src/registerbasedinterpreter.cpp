@@ -1,0 +1,141 @@
+#include <registerbasedinterpreter.h>
+
+#include <algorithm>
+#include <sstream>
+#include <iostream>
+
+using namespace RegisterBased;
+
+void RegisterBasedInterpreter::run() {
+
+}
+
+void RegisterBasedInterpreter::dumpInstructionsAndLabels() {
+    if (instructions_.empty()) {
+        std::cout << "No instructions loaded." << std::endl;
+        return;
+    }
+
+    std::cout << "Instructions: " << std::endl;
+    int i=0;
+    for (const auto& inst : instructions_) {
+        std::cout << "  [" << i++ << "]: ";        
+        switch (inst.opCode) {
+            case OpCode::MOV: std::cout << "MOV"; break;
+            case OpCode::ADD: std::cout << "ADD"; break;
+            case OpCode::SUB: std::cout << "SUB"; break;
+            case OpCode::MUL: std::cout << "MUL"; break;
+            case OpCode::DIV: std::cout << "DIV"; break;
+            case OpCode::PRINT: std::cout << "PRINT"; break;
+            case OpCode::JMP: std::cout << "JMP"; break;
+            case OpCode::JZ: std::cout << "JZ"; break;
+            case OpCode::HALT: std::cout << "HALT"; break;
+        }
+        for (const auto& operand : inst.operands) {
+            std::cout << " " << operand.value;
+        }
+        std::cout << std::endl;
+    }
+
+    std::cout << "Labels: " << std::endl;
+    for (auto l : labelsToAddress_) {
+        std::cout << "  " << l.first << " at [" << l.second << "]" << std::endl;
+    }
+}
+
+namespace {
+    bool isRegister(const std::string& token) {
+        return token.size() > 0 && token[0] == 'R';
+    }
+    bool isImmediate(const std::string& token) {
+        return token.size() > 0 && std::isdigit(token[0]);
+    }
+    bool isLabel(const std::string& token) {
+        return !isRegister(token) && !isImmediate(token);
+    }
+    Operand makeOperand(const std::string& token) {
+        if (isRegister(token)) {
+            return {OperandType::REGISTER, token};
+        } else if (isImmediate(token)) {
+            return {OperandType::IMMEDIATE, token};
+        } else if (isLabel(token)) {
+            return {OperandType::LABEL, token};
+        } else {
+            throw std::runtime_error("Invalid operand: " + token);
+        }
+    }
+};
+
+std::optional<std::variant<RegisterBased::Instruction, Label>> RegisterBasedInterpreter::parseLine(const std::string& line) {
+    std::string sanitizedLine = line;
+    std::replace(sanitizedLine.begin(), sanitizedLine.end(), ',', ' ');
+
+    std::istringstream lineStream(sanitizedLine);
+    std::vector<std::string> tokens;
+    // check each line against opcode and operand rules
+    std::string token;
+    while (lineStream >> token) {
+        tokens.push_back(token);
+    }
+
+    if (tokens.empty()) {
+        return std::nullopt;
+    }
+
+    Instruction inst;
+    if (tokens[0] == "MOV") {
+        if (tokens.size() != 3) {
+            return std::nullopt; // invalid number of operands for MOV
+        }
+        inst.opCode = OpCode::MOV;
+        inst.operands.push_back(makeOperand(tokens[1])); // dest
+        inst.operands.push_back(makeOperand(tokens[2])); // src
+    } else if (tokens[0] == "ADD" ||
+                tokens[0] == "SUB" ||
+                tokens[0] == "MUL" ||
+                tokens[0] == "DIV") {
+        if (tokens.size() != 4) {
+            return std::nullopt; // invalid number of operands for ADD
+        }
+        inst.opCode = (tokens[0] == "ADD") ? OpCode::ADD :
+                        (tokens[0] == "SUB") ? OpCode::SUB :
+                        (tokens[0] == "MUL") ? OpCode::MUL :
+                        (tokens[0] == "DIV") ? OpCode::DIV : OpCode::ADD;
+        // destination operand
+        inst.operands.push_back(makeOperand(tokens[1]));
+        // source operands
+        inst.operands.push_back(makeOperand(tokens[2]));
+        inst.operands.push_back(makeOperand(tokens[3]));
+    } else if (tokens[0] == "PRINT") {
+        if (tokens.size() != 2) {
+            return std::nullopt; // invalid number of operands for PRINT
+        }
+        inst.opCode = OpCode::PRINT;
+        inst.operands.push_back(makeOperand(tokens[1]));
+    } else if (tokens[0] == "JMP") {
+        if (tokens.size() != 2) {
+            return std::nullopt; // invalid number of operands for JMP
+        }
+        inst.opCode = OpCode::JMP;
+        inst.operands.push_back(makeOperand(tokens[1]));  // label operand
+    } else if (tokens[0] == "JZ") {
+        if (tokens.size() != 3) {
+            return std::nullopt; // invalid number of operands for JZ
+        }
+        inst.opCode = OpCode::JZ;
+        inst.operands.push_back(makeOperand(tokens[1]));  // register operand
+        inst.operands.push_back(makeOperand(tokens[2]));  // label operand
+    } else if (tokens[0] == "HALT") {
+        inst.opCode = OpCode::HALT;
+    } else {
+        // if it's a label, store it in the _labels map
+        if (tokens.size() == 1 && tokens[0].back() == ':') {
+            std::string label = tokens[0].substr(0, tokens[0].size() - 1);
+            return std::optional<Label>(Label{label});
+        }
+        // otherwise, it's an invalid opcode
+        return std::nullopt; // invalid opcode
+    }
+
+    return std::optional<Instruction>(inst);
+};

@@ -27,7 +27,7 @@ int main(int argc, char* argv[]) {
         SBParser stackBasedParser(filePath);
         const auto& instructions = stackBasedParser.getInstructions();
         const auto& labelsToAddress = stackBasedParser.getLabels();
-        if (instructions.empty() || labelsToAddress.empty()) {
+        if (instructions.empty()) {
             std::cerr << "Failed to load and validate instructions." << std::endl;
             return 1;
         }
@@ -39,7 +39,7 @@ int main(int argc, char* argv[]) {
         RBParser registerBasedParser(filePath);
         const auto& instructions = registerBasedParser.getInstructions();
         const auto& labelsToAddress = registerBasedParser.getLabels();
-        if (instructions.empty() || labelsToAddress.empty()) {
+        if (instructions.empty()) {
             std::cerr << "Failed to load and validate instructions." << std::endl;
             return 1;
         }

@@ -32,27 +32,34 @@ void SBParser::dumpInstructionsAndLabels() {
         std::cout << "No instructions loaded." << std::endl;
         return;
     }
+
+    std::cout << "Instructions: " << std::endl;
+    int i=0;    
     for (auto inst : instructions_) {
-        std::cout << ((inst.opCode==OpCode::PUSH) ? "PUSH" :
-                        (inst.opCode==OpCode::ADD) ? "ADD" :
-                        (inst.opCode==OpCode::SUB) ? "SUB" :
-                        (inst.opCode==OpCode::MUL) ? "MUL" :
-                        (inst.opCode==OpCode::DIV) ? "DIV" :
-                        (inst.opCode==OpCode::PRINT) ? "PRINT" :
-                        (inst.opCode==OpCode::POP) ? "POP" :
-                        (inst.opCode==OpCode::DUP) ? "DUP" :
-                        (inst.opCode==OpCode::SWAP) ? "SWAP" :
-                        (inst.opCode==OpCode::JMP) ? "JMP" :
-                        (inst.opCode==OpCode::JZ) ? "JZ" :
-                        (inst.opCode==OpCode::HALT) ? "HALT" : "UNKNOWN") << " ";
-        for (auto operand : inst.operands)
-        {
-            std::cout << operand.value << " ";
+        std::cout << "  [" << i++ << "]: ";
+        switch (inst.opCode) {
+            case OpCode::PUSH: std::cout << "PUSH"; break;
+            case OpCode::ADD: std::cout << "ADD"; break;
+            case OpCode::SUB: std::cout << "SUB"; break;
+            case OpCode::MUL: std::cout << "MUL"; break;
+            case OpCode::DIV: std::cout << "DIV"; break;
+            case OpCode::PRINT: std::cout << "PRINT"; break;
+            case OpCode::POP: std::cout << "POP"; break;
+            case OpCode::DUP: std::cout << "DUP"; break;
+            case OpCode::SWAP: std::cout << "SWAP"; break;
+            case OpCode::JMP: std::cout << "JMP"; break;
+            case OpCode::JZ: std::cout << "JZ"; break;
+            case OpCode::HALT: std::cout << "HALT"; break;
+        }
+        for (auto operand : inst.operands) {
+            std::cout << " " << operand.value;
         }
         std::cout << std::endl;
     }
+
+    std::cout << "Labels: " << std::endl;
     for (auto l : labelsToAddress_) {
-        std::cout << "Label: " << l.first << " at address: " << l.second << std::endl;
+        std::cout << "  " << l.first << " at [address: " << l.second << "]" << std::endl;
     }
 }
 
@@ -79,6 +86,7 @@ namespace {
                 }
             } else if (token == "ADD") {
                 inst.opCode = OpCode::ADD;
+                
             } else if (token == "SUB") {
                 inst.opCode = OpCode::SUB;
             } else if (token == "MUL") {

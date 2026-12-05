@@ -12,9 +12,10 @@
 class SBExecutor {
     private:
         // for simplicity, support integer stack for now.
-        std::stack<int> _stack;
+        std::stack<int> stack_;
         // TODO...
-        // std::stack<std::variant<int, double, std::string>> _stack;
+        // need PUSH 33, PUSH_DOUBLE 3.14, PUSH_STRING "blah", more explicit
+        // std::stack<std::variant<int, double, std::string>> stack_;
 
     public:
         SBExecutor();

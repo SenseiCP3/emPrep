@@ -14,6 +14,7 @@ void RBExecutor::run(
         return;
     }
 
+    std::cout << "Running:" << std::endl;
     bool halted = false; // last instruction to bailout
     size_t programCounter = 0;
     while (!halted && programCounter < instructions.size()) {
@@ -111,6 +112,11 @@ void RBExecutor::run(
         }
         if (!jumped) {
             programCounter++;
+        } else {
+            if (programCounter >= instructions.size()) {
+                throw std::runtime_error("Jumped to an invalid instruction address: " + std::to_string(programCounter));
+                break;
+            }
         }
     }
     

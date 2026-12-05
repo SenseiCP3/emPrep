@@ -159,8 +159,10 @@ void RBParser::dumpInstructionsAndLabels() {
         return;
     }
 
+    std::cout << "Instructions: " << std::endl;
+    int i=0;
     for (const auto& inst : instructions_) {
-        std::cout << "OpCode: ";
+        std::cout << "  [" << i++ << "]: ";        
         switch (inst.opCode) {
             case OpCode::MOV: std::cout << "MOV"; break;
             case OpCode::ADD: std::cout << "ADD"; break;
@@ -172,13 +174,14 @@ void RBParser::dumpInstructionsAndLabels() {
             case OpCode::JZ: std::cout << "JZ"; break;
             case OpCode::HALT: std::cout << "HALT"; break;
         }
-        std::cout << " Operands: ";
         for (const auto& operand : inst.operands) {
-            std::cout << operand.value << " ";
+            std::cout << " " << operand.value;
         }
         std::cout << std::endl;
     }
+
+    std::cout << "Labels: " << std::endl;
     for (auto l : labelsToAddress_) {
-        std::cout << "Label: " << l.first << " at address: " << l.second << std::endl;
+        std::cout << "  " << l.first << " at [" << l.second << "]" << std::endl;
     }
 }
