@@ -1,23 +1,9 @@
-#define NEW_VERSION
-
-#ifdef NEW_VERSION
-// beautified version.
 #include <registerbasedinterpreter.h>
 #include <stackbasedinterpreter.h>
-
-#else
-// cruel version but more readable.
-#include <rbparser.h>
-#include <rbexecutor.h>
-#include <sbparser.h>
-#include <sbexecutor.h>
-
-#endif
 
 #include <iostream>
 #include <string>
 
-#ifdef NEW_VERSION
 namespace {
 template <typename Interpreter>
 int runInterpreter(Interpreter& interpreter) {
@@ -32,7 +18,6 @@ int runInterpreter(Interpreter& interpreter) {
     return 0;
 }
 }
-#endif
 
 int main(int argc, char* argv[]) {
     if (argc < 2) {
@@ -50,9 +35,6 @@ int main(int argc, char* argv[]) {
 
     const std::string filePath = (argc == 2) ? argv[1] : argv[2];
 
-
-#ifdef NEW_VERSION
-
     if (stackBased) {
         StackbasedInterpreter interpreter(filePath);
         return runInterpreter(interpreter);
@@ -60,34 +42,6 @@ int main(int argc, char* argv[]) {
         RegisterBasedInterpreter interpreter(filePath);
         return runInterpreter(interpreter);
     }
-
-#else
-    if (stackBased) {
-        SBParser stackBasedParser(filePath);
-        const auto& instructions = stackBasedParser.getInstructions();
-        const auto& labelsToAddress = stackBasedParser.getLabels();
-        if (instructions.empty()) {
-            std::cerr << "Failed to load and validate instructions." << std::endl;
-            return 1;
-        }
-        stackBasedParser.dumpInstructionsAndLabels();
-
-        SBExecutor stackBasedExecutor;
-        stackBasedExecutor.run(instructions, labelsToAddress);
-    } else {
-        RBParser registerBasedParser(filePath);
-        const auto& instructions = registerBasedParser.getInstructions();
-        const auto& labelsToAddress = registerBasedParser.getLabels();
-        if (instructions.empty()) {
-            std::cerr << "Failed to load and validate instructions." << std::endl;
-            return 1;
-        }
-        registerBasedParser.dumpInstructionsAndLabels();
-
-        RBExecutor regBasedExecutor;
-        regBasedExecutor.run(instructions, labelsToAddress);
-    }
-#endif
 
     return 0;
 }
