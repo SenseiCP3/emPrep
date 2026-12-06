@@ -5,19 +5,16 @@ Interview prep for EM
 High level: Given an assemblly file as input, parse and validate the instructions.  If it's valid, persist the instructions, ane execute.
 
 ### Assumptions:
-What data types do we allow in our operation?
+What is a workable instruction set?  
+What data types do we allow in our operation?  
 
-## Instruction Class
-- Persist storage for validated instruction sets, labels.
-
-## Interpreter parser
-- Read file line-by-line, it can be either an instruction, a label, or a blank line.
+### Files:
+- instructions.h entities for persisting instruction sets, operands, labels.  OpCode enums definitions
+- xxxxinterpreter.h /.cpp  
+  parser: Read file, process line -- which can be an instruction, a label, or a blank line.
 - Validate Syntax, opCode and oparands
-- OpCode enums definitions
 - Dump the instruction object
-
-## Interpreter run()
-- Maintain state of program execution and program counter.
+- Interpreter run() - maintain state of program execution (via stack or fake registers) and program counter.
 
 ### Build and run:
 ```
