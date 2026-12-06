@@ -32,12 +32,12 @@ void SBExecutor::run(
             case OpCode::MUL:
             case OpCode::DIV:
                 {
-                    int rightOperand = stack_.top(); stack_.pop();
-                    int leftOperand = stack_.top(); stack_.pop();
-                    int result = (instruction.opCode==OpCode::ADD) ? leftOperand + rightOperand :
-                                 (instruction.opCode==OpCode::SUB) ? leftOperand - rightOperand :
-                                 (instruction.opCode==OpCode::MUL) ? leftOperand * rightOperand :
-                                 (instruction.opCode==OpCode::DIV) ? leftOperand / rightOperand : 0;
+                    int right = stack_.top(); stack_.pop();
+                    int left = stack_.top(); stack_.pop();
+                    int result = (instruction.opCode==OpCode::ADD) ? left + right :
+                                 (instruction.opCode==OpCode::SUB) ? left - right :
+                                 (instruction.opCode==OpCode::MUL) ? left * right :
+                                 (instruction.opCode==OpCode::DIV) ? left / right : 0;
                     stack_.push(result);
                 }
                 break;

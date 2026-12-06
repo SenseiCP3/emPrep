@@ -69,9 +69,4 @@ namespace StackBased {
     using Instructions = std::vector<Instruction>;
 } // namespace StackBased
 
-using GeneralInstructions = std::variant<
-    RegisterBased::Instructions,
-    StackBased::Instructions
->;
-
 #endif // INSTRUCTIONS_H
